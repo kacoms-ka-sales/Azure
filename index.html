@@ -1,0 +1,2145 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Azure環境構築 見積試算ツール v3.1</title>
+    <style>
+        /* ========================================
+           グローバルスタイル
+        ======================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-width: 1200px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* ========================================
+           ヘッダー
+        ======================================== */
+        .header {
+            background: linear-gradient(135deg, #0078d4 0%, #005a9e 100%);
+            color: white;
+            padding: 30px 40px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0, 120, 212, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .header-left p {
+            font-size: 14px;
+            opacity: 0.95;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .version-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        /* ========================================
+           タブナビゲーション
+        ======================================== */
+        .tab-navigation {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e1e8ed;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            font-size: 15px;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover {
+            color: #0078d4;
+            background: #f8f9fa;
+        }
+
+        .tab-btn.active {
+            color: #0078d4;
+            border-bottom-color: #0078d4;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* ========================================
+           カード共通スタイル
+        ======================================== */
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0078d4;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e1e8ed;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title .icon {
+            font-size: 20px;
+        }
+
+        /* ========================================
+           入力フォーム
+        ======================================== */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 10px 12px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            background: white;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #0078d4;
+            box-shadow: 0 0 0 3px rgba(0, 120, 212, 0.1);
+        }
+
+        .form-group input[type="number"] {
+            width: 100%;
+        }
+
+        /* ========================================
+           工数マスタ編集用
+        ======================================== */
+        .effort-master-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .effort-input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .effort-input-group label {
+            flex: 1;
+            font-size: 14px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .effort-input-group input {
+            width: 100px;
+            padding: 8px 12px;
+            border: 2px solid #e1e8ed;
+            border-radius: 6px;
+            font-size: 14px;
+            text-align: right;
+        }
+
+        .effort-input-group input:focus {
+            outline: none;
+            border-color: #0078d4;
+            box-shadow: 0 0 0 3px rgba(0, 120, 212, 0.1);
+        }
+
+        .effort-input-group .unit {
+            font-size: 13px;
+            color: #666;
+            min-width: 50px;
+        }
+
+        .effort-section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #0078d4;
+            margin: 20px 0 15px 0;
+            padding-left: 10px;
+            border-left: 4px solid #0078d4;
+        }
+
+        .effort-section-title:first-child {
+            margin-top: 0;
+        }
+
+        /* ========================================
+           役割別設定用（改善版）
+        ======================================== */
+        .role-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .role-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            padding: 15px;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .role-card:hover {
+            border-color: #0078d4;
+            box-shadow: 0 4px 12px rgba(0, 120, 212, 0.15);
+        }
+
+        .role-card.disabled {
+            opacity: 0.5;
+            background: #f1f1f1;
+        }
+
+        .role-card.disabled:hover {
+            border-color: #e1e8ed;
+            box-shadow: none;
+        }
+
+        /* 役割有効化チェックボックス（新規追加） */
+        .role-enable-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e1e8ed;
+        }
+
+        .role-enable-checkbox {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #0078d4;
+        }
+
+        .role-enable-label {
+            font-size: 13px;
+            color: #666;
+            font-weight: 500;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .role-card-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #0078d4;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .role-card.disabled .role-card-title {
+            color: #999;
+        }
+
+        .role-input-row {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .role-input-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .role-input-row label {
+            font-size: 12px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .role-input-row input {
+            padding: 8px 10px;
+            border: 2px solid #e1e8ed;
+            border-radius: 6px;
+            font-size: 13px;
+            text-align: right;
+        }
+
+        .role-input-row input:focus {
+            outline: none;
+            border-color: #0078d4;
+            box-shadow: 0 0 0 3px rgba(0, 120, 212, 0.1);
+        }
+
+        .role-input-row input:disabled {
+            background: #f5f5f5;
+            color: #999;
+            cursor: not-allowed;
+        }
+
+        .role-ratio-summary {
+            background: #e8f4fd;
+            border-radius: 6px;
+            padding: 10px;
+            margin-top: 15px;
+            text-align: center;
+            font-size: 13px;
+            color: #0078d4;
+            font-weight: 600;
+        }
+
+        /* ========================================
+           結果表示エリア
+        ======================================== */
+        .result-section {
+            position: sticky;
+            top: 20px;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #f8fbff 0%, #ffffff 100%);
+            border: 2px solid #0078d4;
+        }
+
+        .result-summary {
+            text-align: center;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .result-label {
+            font-size: 13px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: #0078d4;
+            margin-bottom: 5px;
+        }
+
+        .result-sub {
+            font-size: 18px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        /* ========================================
+           テキストエリア（前提条件・リスク）
+        ======================================== */
+        .output-box {
+            background: #f8f9fa;
+            border: 1px solid #e1e8ed;
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 14px;
+            line-height: 1.8;
+            color: #333;
+            min-height: 100px;
+            white-space: pre-line;
+            margin-top: 10px;
+        }
+
+        .output-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .risk-box {
+            background: #fff8e6;
+            border-left: 4px solid #ffa500;
+        }
+
+        /* ========================================
+           AI検証エリア
+        ======================================== */
+        .ai-verification-card {
+            background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%);
+            border: 2px solid #10b981;
+        }
+
+        .ai-verification-card .card-title {
+            color: #10b981;
+        }
+
+        .prompt-display {
+            background: #1e293b;
+            color: #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 500px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .prompt-display::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .prompt-display::-webkit-scrollbar-track {
+            background: #0f172a;
+            border-radius: 4px;
+        }
+
+        .prompt-display::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+
+        .prompt-display::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+
+        .ai-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #059669;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-secondary {
+            background: #6366f1;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #4f46e5;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-outline {
+            background: white;
+            color: #0078d4;
+            border: 2px solid #0078d4;
+        }
+
+        .btn-outline:hover {
+            background: #0078d4;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .copy-feedback {
+            display: inline-block;
+            background: #10b981;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .copy-feedback.show {
+            opacity: 1;
+        }
+
+        /* ========================================
+           2カラムレイアウト
+        ======================================== */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        /* ========================================
+           注意書き
+        ======================================== */
+        .notice {
+            background: #e8f4fd;
+            border-left: 4px solid #0078d4;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #555;
+            margin-top: 20px;
+        }
+
+        .notice strong {
+            color: #0078d4;
+        }
+
+        /* ========================================
+           AI検証説明
+        ======================================== */
+        .ai-info {
+            background: #f0fdf4;
+            border: 1px solid #86efac;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .ai-info strong {
+            color: #10b981;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        /* ========================================
+           工数詳細表示
+        ======================================== */
+        .effort-breakdown {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            font-size: 13px;
+        }
+
+        .effort-breakdown-title {
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .effort-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .effort-item:last-child {
+            border-bottom: none;
+        }
+
+        .effort-item-label {
+            color: #64748b;
+        }
+
+        .effort-item-value {
+            font-weight: 600;
+            color: #0078d4;
+        }
+
+        /* ========================================
+           役割別内訳表示
+        ======================================== */
+        .role-breakdown {
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            font-size: 13px;
+        }
+
+        .role-breakdown-title {
+            font-weight: 600;
+            color: #0078d4;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .role-breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0f2fe;
+        }
+
+        .role-breakdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .role-breakdown-label {
+            color: #0369a1;
+            font-weight: 500;
+        }
+
+        .role-breakdown-details {
+            text-align: right;
+        }
+
+        .role-breakdown-manmonth {
+            font-weight: 600;
+            color: #0078d4;
+        }
+
+        .role-breakdown-amount {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        /* ========================================
+           工数マスタ管理ボタンエリア
+        ======================================== */
+        .master-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #e1e8ed;
+        }
+
+        .info-box {
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .info-box strong {
+            color: #0078d4;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        /* ========================================
+           レスポンシブ無効化（PC専用）
+        ======================================== */
+        @media (max-width: 1200px) {
+            body {
+                min-width: auto;
+            }
+            
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .result-section {
+                position: static;
+            }
+
+            .form-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .effort-master-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .role-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ヘッダー -->
+        <div class="header">
+            <div class="header-left">
+                <h1>Azure環境構築 見積試算ツール</h1>
+                <p>営業向け概算見積ツール - 役割別単価対応・工数内訳表示・AI検証プロンプト自動生成</p>
+            </div>
+            <div class="header-right">
+                <div class="version-badge">✅ 役割選択対応 v3.1</div>
+            </div>
+        </div>
+
+        <!-- タブナビゲーション -->
+        <div class="tab-navigation">
+            <button class="tab-btn active" data-tab="estimate">📊 見積作成</button>
+            <button class="tab-btn" data-tab="roles">👥 役割別設定</button>
+            <button class="tab-btn" data-tab="master">⚙️ 工数マスタ編集</button>
+        </div>
+
+        <!-- タブ1: 見積作成 -->
+        <div id="tab-estimate" class="tab-content active">
+            <!-- メインレイアウト -->
+            <div class="main-layout">
+                <!-- 左側：入力フォーム -->
+                <div class="input-section">
+                    <!-- 基本構成 -->
+                    <div class="card">
+                        <div class="card-title">
+                            <span class="icon">🏗️</span>
+                            基本構成
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="env-prod">本番環境数</label>
+                                <input type="number" id="env-prod" min="0" value="1">
+                            </div>
+                            <div class="form-group">
+                                <label for="env-test">検証環境数</label>
+                                <input type="number" id="env-test" min="0" value="1">
+                            </div>
+                            <div class="form-group">
+                                <label for="env-dev">開発環境数</label>
+                                <input type="number" id="env-dev" min="0" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="redundancy">冗長化構成</label>
+                                <select id="redundancy">
+                                    <option value="single">単一構成</option>
+                                    <option value="az" selected>AZ冗長</option>
+                                    <option value="region">リージョン冗長</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="architecture">構成方式</label>
+                                <select id="architecture">
+                                    <option value="iaas">IaaS中心</option>
+                                    <option value="paas" selected>PaaS中心</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ネットワーク -->
+                    <div class="card">
+                        <div class="card-title">
+                            <span class="icon">🌐</span>
+                            ネットワーク
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="onprem">オンプレミス接続</label>
+                                <select id="onprem">
+                                    <option value="none">なし</option>
+                                    <option value="vpn">VPN</option>
+                                    <option value="express">ExpressRoute</option>
+                                    <option value="undecided">未確定</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="waf">WAF導入</label>
+                                <select id="waf">
+                                    <option value="yes">あり</option>
+                                    <option value="no" selected>なし</option>
+                                    <option value="undecided">未確定</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- サーバ・基盤 -->
+                    <div class="card">
+                        <div class="card-title">
+                            <span class="icon">💻</span>
+                            サーバ・基盤
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="vm-windows">VM台数（Windows）</label>
+                                <input type="number" id="vm-windows" min="0" value="2">
+                            </div>
+                            <div class="form-group">
+                                <label for="vm-linux">VM台数（Linux）</label>
+                                <input type="number" id="vm-linux" min="0" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="aks">AKS使用</label>
+                                <select id="aks">
+                                    <option value="yes">はい</option>
+                                    <option value="no" selected>いいえ</option>
+                                    <option value="undecided">未確定</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- データ -->
+                    <div class="card">
+                        <div class="card-title">
+                            <span class="icon">💾</span>
+                            データ
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="db-type">データベース種別</label>
+                                <select id="db-type">
+                                    <option value="sql" selected>Azure SQL</option>
+                                    <option value="mi">SQL Managed Instance</option>
+                                    <option value="oss">PostgreSQL / MySQL</option>
+                                    <option value="vm">VM上DB</option>
+                                    <option value="none">なし</option>
+                                    <option value="undecided">未確定</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="migration">データ移行</label>
+                                <select id="migration">
+                                    <option value="none" selected>なし</option>
+                                    <option value="small">小規模</option>
+                                    <option value="medium">中規模</option>
+                                    <option value="large">大規模</option>
+                                    <option value="undecided">未確定</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 運用・セキュリティ -->
+                    <div class="card">
+                        <div class="card-title">
+                            <span class="icon">🔒</span>
+                            運用・セキュリティ
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="monitoring">監視レベル</label>
+                                <select id="monitoring">
+                                    <option value="basic">基本</option>
+                                    <option value="standard" selected>標準</option>
+                                    <option value="advanced">強化</option>
+                                    <option value="undecided">未確定</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="keyvault">Key Vault</label>
+                                <select id="keyvault">
+                                    <option value="yes" selected>あり</option>
+                                    <option value="no">なし</option>
+                                    <option value="undecided">未確定</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="defender">Defender for Cloud</label>
+                                <select id="defender">
+                                    <option value="yes">あり</option>
+                                    <option value="no" selected>なし</option>
+                                    <option value="undecided">未確定</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 成果物 -->
+                    <div class="card">
+                        <div class="card-title">
+                            <span class="icon">📄</span>
+                            成果物
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="document">ドキュメント作成</label>
+                                <select id="document">
+                                    <option value="yes" selected>あり</option>
+                                    <option value="no">なし</option>
+                                    <option value="undecided">未確定</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="operation">運用設計</label>
+                                <select id="operation">
+                                    <option value="yes">あり</option>
+                                    <option value="no" selected>なし</option>
+                                    <option value="undecided">未確定</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="notice">
+                        <strong>重要:</strong> 「未確定」を選択した項目は工数計算に含まれず、「リスク・要確認事項」として出力されます。
+                    </div>
+                </div>
+
+                <!-- 右側：結果表示 -->
+                <div class="result-section">
+                    <!-- 見積結果 -->
+                    <div class="card result-card">
+                        <div class="card-title">
+                            <span class="icon">💰</span>
+                            見積結果
+                        </div>
+                        
+                        <!-- 工数 -->
+                        <div class="result-summary">
+                            <div class="result-label">合計工数</div>
+                            <div class="result-value" id="total-manmonth">0.0</div>
+                            <div class="result-sub">人月</div>
+                        </div>
+
+                        <!-- 金額 -->
+                        <div class="result-summary">
+                            <div class="result-label">概算金額</div>
+                            <div class="result-value" id="total-amount">¥0</div>
+                            <div class="result-sub" id="amount-detail"></div>
+                        </div>
+
+                        <!-- 役割別内訳 -->
+                        <div class="role-breakdown">
+                            <div class="role-breakdown-title">役割別内訳</div>
+                            <div id="role-breakdown-list"></div>
+                        </div>
+
+                        <!-- 工数内訳 -->
+                        <div class="effort-breakdown">
+                            <div class="effort-breakdown-title">工数内訳</div>
+                            <div id="effort-breakdown-list"></div>
+                        </div>
+                    </div>
+
+                    <!-- 前提条件 -->
+                    <div class="card">
+                        <div class="output-title">📋 前提条件</div>
+                        <div class="output-box" id="assumptions-output">
+                            入力内容を変更すると自動生成されます
+                        </div>
+                    </div>
+
+                    <!-- リスク・要確認事項 -->
+                    <div class="card">
+                        <div class="output-title">⚠️ リスク・要確認事項</div>
+                        <div class="output-box risk-box" id="risks-output">
+                            未確定項目がある場合はここに表示されます
+                        </div>
+                    </div>
+
+                    <!-- AI検証セクション -->
+                    <div class="card ai-verification-card">
+                        <div class="card-title">
+                            <span class="icon">🤖</span>
+                            AI検証用プロンプト
+                        </div>
+
+                        <div class="ai-info">
+                            <strong>💡 この機能について</strong>
+                            このプロンプトをAIにコピペすることで、見積内容の妥当性を第三者視点で検証できます。
+                            工数の過不足、リスクの見落とし、追加確認事項などを確認してください。
+                        </div>
+
+                        <div class="prompt-display" id="ai-prompt-display">
+                            プロンプトを生成中...
+                        </div>
+
+                        <div class="ai-actions">
+                            <button class="btn btn-primary" id="copy-prompt-btn">
+                                📋 プロンプトをコピー
+                            </button>
+                            <button class="btn btn-secondary" id="open-genspark-btn">
+                                🚀 Gensparkで検証
+                            </button>
+                            <span class="copy-feedback" id="copy-feedback">✓ コピーしました!</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- タブ2: 役割別設定 -->
+        <div id="tab-roles" class="tab-content">
+            <div class="card">
+                <div class="card-title">
+                    <span class="icon">👥</span>
+                    役割別設定（作業比率と単価）
+                </div>
+
+                <div class="info-box">
+                    <strong>💡 役割別設定について</strong>
+                    プロジェクトの工数を PM・PL・SE・PG の役割に配分します。<br>
+                    <strong>✨ 新機能:</strong> 案件に応じて必要な役割のみを選択できます（例: PL・SEのみ）<br>
+                    有効な役割の作業比率合計が100%になるように調整してください。
+                </div>
+
+                <div class="role-grid">
+                    <!-- PM -->
+                    <div class="role-card" id="role-card-pm">
+                        <div class="role-enable-wrapper">
+                            <input type="checkbox" id="role-pm-enabled" class="role-enable-checkbox" checked>
+                            <label for="role-pm-enabled" class="role-enable-label">この役割を使用</label>
+                        </div>
+                        <div class="role-card-title">🎯 PM (Project Manager)</div>
+                        <div class="role-input-row">
+                            <label>作業比率</label>
+                            <input type="number" id="role-pm-ratio" min="0" max="100" step="1" value="10">
+                        </div>
+                        <div class="role-input-row">
+                            <label>単価（円/人月）</label>
+                            <input type="number" id="role-pm-price" min="0" step="10000" value="1500000">
+                        </div>
+                    </div>
+
+                    <!-- PL -->
+                    <div class="role-card" id="role-card-pl">
+                        <div class="role-enable-wrapper">
+                            <input type="checkbox" id="role-pl-enabled" class="role-enable-checkbox" checked>
+                            <label for="role-pl-enabled" class="role-enable-label">この役割を使用</label>
+                        </div>
+                        <div class="role-card-title">👔 PL (Project Leader)</div>
+                        <div class="role-input-row">
+                            <label>作業比率</label>
+                            <input type="number" id="role-pl-ratio" min="0" max="100" step="1" value="20">
+                        </div>
+                        <div class="role-input-row">
+                            <label>単価（円/人月）</label>
+                            <input type="number" id="role-pl-price" min="0" step="10000" value="1300000">
+                        </div>
+                    </div>
+
+                    <!-- SE -->
+                    <div class="role-card" id="role-card-se">
+                        <div class="role-enable-wrapper">
+                            <input type="checkbox" id="role-se-enabled" class="role-enable-checkbox" checked>
+                            <label for="role-se-enabled" class="role-enable-label">この役割を使用</label>
+                        </div>
+                        <div class="role-card-title">💼 SE (System Engineer)</div>
+                        <div class="role-input-row">
+                            <label>作業比率</label>
+                            <input type="number" id="role-se-ratio" min="0" max="100" step="1" value="50">
+                        </div>
+                        <div class="role-input-row">
+                            <label>単価（円/人月）</label>
+                            <input type="number" id="role-se-price" min="0" step="10000" value="1100000">
+                        </div>
+                    </div>
+
+                    <!-- PG -->
+                    <div class="role-card" id="role-card-pg">
+                        <div class="role-enable-wrapper">
+                            <input type="checkbox" id="role-pg-enabled" class="role-enable-checkbox" checked>
+                            <label for="role-pg-enabled" class="role-enable-label">この役割を使用</label>
+                        </div>
+                        <div class="role-card-title">⌨️ PG (Programmer)</div>
+                        <div class="role-input-row">
+                            <label>作業比率</label>
+                            <input type="number" id="role-pg-ratio" min="0" max="100" step="1" value="20">
+                        </div>
+                        <div class="role-input-row">
+                            <label>単価（円/人月）</label>
+                            <input type="number" id="role-pg-price" min="0" step="10000" value="900000">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="role-ratio-summary" id="role-ratio-summary">
+                    作業比率合計: 100%
+                </div>
+
+                <div class="master-actions">
+                    <button class="btn btn-success" id="save-roles-btn">
+                        💾 役割別設定を保存
+                    </button>
+                    <button class="btn btn-danger" id="reset-roles-btn">
+                        🔄 デフォルトに戻す
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- タブ3: 工数マスタ編集 -->
+        <div id="tab-master" class="tab-content">
+            <div class="card">
+                <div class="card-title">
+                    <span class="icon">⚙️</span>
+                    工数マスタ設定
+                </div>
+
+                <div class="info-box">
+                    <strong>💡 工数マスタについて</strong>
+                    ここで設定した工数値が見積計算に使用されます。変更はブラウザに自動保存されます。
+                    案件特性に応じて自由に調整してください。
+                </div>
+
+                <!-- 基本構成 -->
+                <div class="effort-section-title">基本構成</div>
+                <div class="effort-master-grid">
+                    <div class="effort-input-group">
+                        <label>基本構成工数</label>
+                        <input type="number" id="master-base" step="0.1" min="0">
+                        <span class="unit">人月</span>
+                    </div>
+                </div>
+
+                <!-- 冗長化 -->
+                <div class="effort-section-title">冗長化</div>
+                <div class="effort-master-grid">
+                    <div class="effort-input-group">
+                        <label>AZ冗長</label>
+                        <input type="number" id="master-redundancy-az" step="0.1" min="0">
+                        <span class="unit">人月</span>
+                    </div>
+                    <div class="effort-input-group">
+                        <label>リージョン冗長</label>
+                        <input type="number" id="master-redundancy-region" step="0.1" min="0">
+                        <span class="unit">人月</span>
+                    </div>
+                </div>
+
+                <!-- ネットワーク -->
+                <div class="effort-section-title">ネットワーク</div>
+                <div class="effort-master-grid">
+                    <div class="effort-input-group">
+                        <label>VPN接続</label>
+                        <input type="number" id="master-network-vpn" step="0.1" min="0">
+                        <span class="unit">人月</span>
+                    </div>
+                    <div class="effort-input-group">
+                        <label>ExpressRoute</label>
+                        <input type="number" id="master-network-express" step="0.1" min="0">
+                        <span class="unit">人月</span>
+                    </div>
+                    <div class="effort-input-group">
+                        <label>WAF導入</label>
+                        <input type="number" id="master-waf" step="0.1" min="0">
+                        <span class="unit">人月</span>
+                    </div>
+                </div>
+
+                <!-- サーバ・基盤 -->
+                <div class="effort-section-title">サーバ・基盤</div>
+                <div class="effort-master-grid">
+                    <div class="effort-input-group">
+                        <label>VM（1台あたり）</label>
+                        <input type="number" id="master-vm" step="0.01" min="0">
+                        <span class="unit">人月</span>
+                    </div>
+                    <div class="effort-input-group">
+                        <label>AKS</label>
+                        <input type="number" id="master-aks" step="0.1" min="0">
+                        <span class="unit">人月</span>
+                    </div>
+                </div>
+
+                <!-- データベース -->
+                <div class="effort-section-title">データベース</div>
+                <div class="effort-master-grid">
+                    <div class="effort-input-group">
+                        <label>Azure SQL</label>
+                        <input type="number" id="master-database-sql" step="0.1" min="0">
+                        <span class="unit">人月</span>
+                    </div>
+                    <div class="effort-input-group">
+                        <label>SQL Managed Instance</label>
+                        <input type="number" id="master-database-mi" step="0.1" min="0">
+                        <span class="unit">人月</span>
+                    </div>
+                    <div class="effort-input-group">
+                        <label>PostgreSQL / MySQL</label>
+                        <input type="number" id="master-database-oss" step="0.1" min="0">
+                        <span class="unit">人月</span>
+                    </div>
+                    <div class="effort-input-group">
+                        <label>VM上DB</label>
+                        <input type="number" id="master-database-vm" step="0.1" min="0">
+                        <span class="unit">人月</span>
+                    </div>
+                </div>
+
+                <!-- データ移行 -->
+                <div class="effort-section-title">データ移行</div>
+                <div class="effort-master-grid">
+                    <div class="effort-input-group">
+                        <label>小規模</label>
+                        <input type="number" id="master-migration-small" step="0.1" min="0">
+                        <span class="unit">人月</span>
+                    </div>
+                    <div class="effort-input-group">
+                        <label>中規模</label>
+                        <input type="number" id="master-migration-medium" step="0.1" min="0">
+                        <span class="unit">人月</span>
+                    </div>
+                    <div class="effort-input-group">
+                        <label>大規模</label>
+                        <input type="number" id="master-migration-large" step="0.1" min="0">
+                        <span class="unit">人月</span>
+                    </div>
+                </div>
+
+                <!-- 監視 -->
+                <div class="effort-section-title">監視</div>
+                <div class="effort-master-grid">
+                    <div class="effort-input-group">
+                        <label>基本監視</label>
+                        <input type="number" id="master-monitoring-basic" step="0.1" min="0">
+                        <span class="unit">人月</span>
+                    </div>
+                    <div class="effort-input-group">
+                        <label>標準監視</label>
+                        <input type="number" id="master-monitoring-standard" step="0.1" min="0">
+                        <span class="unit">人月</span>
+                    </div>
+                    <div class="effort-input-group">
+                        <label>強化監視</label>
+                        <input type="number" id="master-monitoring-advanced" step="0.1" min="0">
+                        <span class="unit">人月</span>
+                    </div>
+                </div>
+
+                <!-- セキュリティ -->
+                <div class="effort-section-title">セキュリティ</div>
+                <div class="effort-master-grid">
+                    <div class="effort-input-group">
+                        <label>Key Vault</label>
+                        <input type="number" id="master-keyvault" step="0.1" min="0">
+                        <span class="unit">人月</span>
+                    </div>
+                    <div class="effort-input-group">
+                        <label>Defender for Cloud</label>
+                        <input type="number" id="master-defender" step="0.1" min="0">
+                        <span class="unit">人月</span>
+                    </div>
+                </div>
+
+                <!-- 成果物 -->
+                <div class="effort-section-title">成果物</div>
+                <div class="effort-master-grid">
+                    <div class="effort-input-group">
+                        <label>ドキュメント作成</label>
+                        <input type="number" id="master-document" step="0.1" min="0">
+                        <span class="unit">人月</span>
+                    </div>
+                    <div class="effort-input-group">
+                        <label>運用設計</label>
+                        <input type="number" id="master-operation" step="0.1" min="0">
+                        <span class="unit">人月</span>
+                    </div>
+                </div>
+
+                <!-- アクションボタン -->
+                <div class="master-actions">
+                    <button class="btn btn-success" id="save-master-btn">
+                        💾 設定を保存
+                    </button>
+                    <button class="btn btn-danger" id="reset-master-btn">
+                        🔄 デフォルトに戻す
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========================================
+        // デフォルト値定義
+        // ========================================
+        
+        const DEFAULT_EFFORT = {
+            base: 0.5,
+            redundancy: { single: 0, az: 0.3, region: 0.6 },
+            network: { vpn: 0.3, express: 0.6 },
+            waf: 0.2,
+            vm: 0.05,
+            aks: 0.5,
+            database: { sql: 0.3, mi: 0.5, oss: 0.3, vm: 0.4 },
+            migration: { small: 0.2, medium: 0.4, large: 0.6 },
+            monitoring: { basic: 0.2, standard: 0.4, advanced: 0.6 },
+            keyvault: 0.1,
+            defender: 0.1,
+            document: 0.3,
+            operation: 0.3
+        };
+
+        const DEFAULT_ROLES = {
+            pm: { enabled: true, ratio: 10, price: 1500000 },
+            pl: { enabled: true, ratio: 20, price: 1300000 },
+            se: { enabled: true, ratio: 50, price: 1100000 },
+            pg: { enabled: true, ratio: 20, price: 900000 }
+        };
+
+        // 現在の設定値
+        let EFFORT = JSON.parse(JSON.stringify(DEFAULT_EFFORT));
+        let ROLES = JSON.parse(JSON.stringify(DEFAULT_ROLES));
+
+        // ========================================
+        // ローカルストレージ管理
+        // ========================================
+
+        function loadEffortMaster() {
+            const saved = localStorage.getItem('azureEstimateEffortMaster');
+            if (saved) {
+                try {
+                    EFFORT = JSON.parse(saved);
+                } catch (e) {
+                    console.error('工数マスタの読み込みエラー:', e);
+                }
+            }
+        }
+
+        function saveEffortMaster() {
+            localStorage.setItem('azureEstimateEffortMaster', JSON.stringify(EFFORT));
+        }
+
+        function resetEffortMaster() {
+            if (confirm('工数マスタをデフォルト値に戻しますか？\nこの操作は取り消せません。')) {
+                EFFORT = JSON.parse(JSON.stringify(DEFAULT_EFFORT));
+                saveEffortMaster();
+                loadMasterInputs();
+                updateEstimate();
+                alert('✓ デフォルト値に戻しました');
+            }
+        }
+
+        function loadRoles() {
+            const saved = localStorage.getItem('azureEstimateRoles');
+            if (saved) {
+                try {
+                    const loadedRoles = JSON.parse(saved);
+                    // enabledプロパティがない古いデータ対応
+                    Object.keys(loadedRoles).forEach(key => {
+                        if (loadedRoles[key].enabled === undefined) {
+                            loadedRoles[key].enabled = true;
+                        }
+                    });
+                    ROLES = loadedRoles;
+                } catch (e) {
+                    console.error('役割別設定の読み込みエラー:', e);
+                }
+            }
+        }
+
+        function saveRoles() {
+            localStorage.setItem('azureEstimateRoles', JSON.stringify(ROLES));
+        }
+
+        function resetRoles() {
+            if (confirm('役割別設定をデフォルト値に戻しますか？\nこの操作は取り消せません。')) {
+                ROLES = JSON.parse(JSON.stringify(DEFAULT_ROLES));
+                saveRoles();
+                loadRoleInputs();
+                updateEstimate();
+                alert('✓ デフォルト値に戻しました');
+            }
+        }
+
+        // ========================================
+        // 工数マスタ入力フォームの管理
+        // ========================================
+
+        function loadMasterInputs() {
+            document.getElementById('master-base').value = EFFORT.base;
+            document.getElementById('master-redundancy-az').value = EFFORT.redundancy.az;
+            document.getElementById('master-redundancy-region').value = EFFORT.redundancy.region;
+            document.getElementById('master-network-vpn').value = EFFORT.network.vpn;
+            document.getElementById('master-network-express').value = EFFORT.network.express;
+            document.getElementById('master-waf').value = EFFORT.waf;
+            document.getElementById('master-vm').value = EFFORT.vm;
+            document.getElementById('master-aks').value = EFFORT.aks;
+            document.getElementById('master-database-sql').value = EFFORT.database.sql;
+            document.getElementById('master-database-mi').value = EFFORT.database.mi;
+            document.getElementById('master-database-oss').value = EFFORT.database.oss;
+            document.getElementById('master-database-vm').value = EFFORT.database.vm;
+            document.getElementById('master-migration-small').value = EFFORT.migration.small;
+            document.getElementById('master-migration-medium').value = EFFORT.migration.medium;
+            document.getElementById('master-migration-large').value = EFFORT.migration.large;
+            document.getElementById('master-monitoring-basic').value = EFFORT.monitoring.basic;
+            document.getElementById('master-monitoring-standard').value = EFFORT.monitoring.standard;
+            document.getElementById('master-monitoring-advanced').value = EFFORT.monitoring.advanced;
+            document.getElementById('master-keyvault').value = EFFORT.keyvault;
+            document.getElementById('master-defender').value = EFFORT.defender;
+            document.getElementById('master-document').value = EFFORT.document;
+            document.getElementById('master-operation').value = EFFORT.operation;
+        }
+
+        function saveMasterInputs() {
+            EFFORT.base = parseFloat(document.getElementById('master-base').value) || 0;
+            EFFORT.redundancy.az = parseFloat(document.getElementById('master-redundancy-az').value) || 0;
+            EFFORT.redundancy.region = parseFloat(document.getElementById('master-redundancy-region').value) || 0;
+            EFFORT.network.vpn = parseFloat(document.getElementById('master-network-vpn').value) || 0;
+            EFFORT.network.express = parseFloat(document.getElementById('master-network-express').value) || 0;
+            EFFORT.waf = parseFloat(document.getElementById('master-waf').value) || 0;
+            EFFORT.vm = parseFloat(document.getElementById('master-vm').value) || 0;
+            EFFORT.aks = parseFloat(document.getElementById('master-aks').value) || 0;
+            EFFORT.database.sql = parseFloat(document.getElementById('master-database-sql').value) || 0;
+            EFFORT.database.mi = parseFloat(document.getElementById('master-database-mi').value) || 0;
+            EFFORT.database.oss = parseFloat(document.getElementById('master-database-oss').value) || 0;
+            EFFORT.database.vm = parseFloat(document.getElementById('master-database-vm').value) || 0;
+            EFFORT.migration.small = parseFloat(document.getElementById('master-migration-small').value) || 0;
+            EFFORT.migration.medium = parseFloat(document.getElementById('master-migration-medium').value) || 0;
+            EFFORT.migration.large = parseFloat(document.getElementById('master-migration-large').value) || 0;
+            EFFORT.monitoring.basic = parseFloat(document.getElementById('master-monitoring-basic').value) || 0;
+            EFFORT.monitoring.standard = parseFloat(document.getElementById('master-monitoring-standard').value) || 0;
+            EFFORT.monitoring.advanced = parseFloat(document.getElementById('master-monitoring-advanced').value) || 0;
+            EFFORT.keyvault = parseFloat(document.getElementById('master-keyvault').value) || 0;
+            EFFORT.defender = parseFloat(document.getElementById('master-defender').value) || 0;
+            EFFORT.document = parseFloat(document.getElementById('master-document').value) || 0;
+            EFFORT.operation = parseFloat(document.getElementById('master-operation').value) || 0;
+
+            saveEffortMaster();
+            updateEstimate();
+            alert('✓ 工数マスタを保存しました');
+        }
+
+        // ========================================
+        // 役割別設定入力フォームの管理
+        // ========================================
+
+        function loadRoleInputs() {
+            const roles = ['pm', 'pl', 'se', 'pg'];
+            roles.forEach(role => {
+                document.getElementById(`role-${role}-enabled`).checked = ROLES[role].enabled;
+                document.getElementById(`role-${role}-ratio`).value = ROLES[role].ratio;
+                document.getElementById(`role-${role}-price`).value = ROLES[role].price;
+                updateRoleCardState(role);
+            });
+            updateRatioSummary();
+        }
+
+        function saveRoleInputs() {
+            const roles = ['pm', 'pl', 'se', 'pg'];
+            roles.forEach(role => {
+                ROLES[role].enabled = document.getElementById(`role-${role}-enabled`).checked;
+                ROLES[role].ratio = parseFloat(document.getElementById(`role-${role}-ratio`).value) || 0;
+                ROLES[role].price = parseInt(document.getElementById(`role-${role}-price`).value) || 0;
+            });
+
+            saveRoles();
+            updateEstimate();
+            alert('✓ 役割別設定を保存しました');
+        }
+
+        function updateRoleCardState(role) {
+            const card = document.getElementById(`role-card-${role}`);
+            const enabled = document.getElementById(`role-${role}-enabled`).checked;
+            const ratioInput = document.getElementById(`role-${role}-ratio`);
+            const priceInput = document.getElementById(`role-${role}-price`);
+
+            if (enabled) {
+                card.classList.remove('disabled');
+                ratioInput.disabled = false;
+                priceInput.disabled = false;
+            } else {
+                card.classList.add('disabled');
+                ratioInput.disabled = true;
+                priceInput.disabled = true;
+            }
+        }
+
+        function updateRatioSummary() {
+            const roles = ['pm', 'pl', 'se', 'pg'];
+            let total = 0;
+
+            roles.forEach(role => {
+                const enabled = document.getElementById(`role-${role}-enabled`).checked;
+                if (enabled) {
+                    total += parseFloat(document.getElementById(`role-${role}-ratio`).value) || 0;
+                }
+            });
+            
+            const summary = document.getElementById('role-ratio-summary');
+            summary.textContent = `作業比率合計: ${total.toFixed(1)}%`;
+            
+            if (Math.abs(total - 100) > 0.1) {
+                summary.style.background = '#fee';
+                summary.style.color = '#dc2626';
+            } else {
+                summary.style.background = '#e8f4fd';
+                summary.style.color = '#0078d4';
+            }
+        }
+
+        // ========================================
+        // タブ切り替え
+        // ========================================
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+        }
+
+        // ========================================
+        // ユーティリティ関数
+        // ========================================
+
+        function formatCurrency(amount) {
+            return '¥' + Math.round(amount).toLocaleString('ja-JP');
+        }
+
+        function formatManMonth(value) {
+            return value.toFixed(1);
+        }
+
+        function getInputValues() {
+            return {
+                envProd: parseInt(document.getElementById('env-prod').value) || 0,
+                envTest: parseInt(document.getElementById('env-test').value) || 0,
+                envDev: parseInt(document.getElementById('env-dev').value) || 0,
+                redundancy: document.getElementById('redundancy').value,
+                architecture: document.getElementById('architecture').value,
+                onprem: document.getElementById('onprem').value,
+                waf: document.getElementById('waf').value,
+                vmWindows: parseInt(document.getElementById('vm-windows').value) || 0,
+                vmLinux: parseInt(document.getElementById('vm-linux').value) || 0,
+                aks: document.getElementById('aks').value,
+                dbType: document.getElementById('db-type').value,
+                migration: document.getElementById('migration').value,
+                monitoring: document.getElementById('monitoring').value,
+                keyvault: document.getElementById('keyvault').value,
+                defender: document.getElementById('defender').value,
+                document: document.getElementById('document').value,
+                operation: document.getElementById('operation').value
+            };
+        }
+
+        // ========================================
+        // 工数計算ロジック
+        // ========================================
+
+        function calculateEffort(inputs) {
+            let total = 0;
+            let details = [];
+
+            total += EFFORT.base;
+            details.push({ label: '基本構成', value: EFFORT.base });
+
+            if (inputs.redundancy !== 'single') {
+                const redundancyEffort = EFFORT.redundancy[inputs.redundancy];
+                total += redundancyEffort;
+                const label = inputs.redundancy === 'az' ? 'AZ冗長' : 'リージョン冗長';
+                details.push({ label, value: redundancyEffort });
+            }
+
+            if (inputs.onprem === 'vpn') {
+                total += EFFORT.network.vpn;
+                details.push({ label: 'VPN接続', value: EFFORT.network.vpn });
+            } else if (inputs.onprem === 'express') {
+                total += EFFORT.network.express;
+                details.push({ label: 'ExpressRoute', value: EFFORT.network.express });
+            }
+
+            if (inputs.waf === 'yes') {
+                total += EFFORT.waf;
+                details.push({ label: 'WAF', value: EFFORT.waf });
+            }
+
+            const totalVMs = inputs.vmWindows + inputs.vmLinux;
+            if (totalVMs > 0) {
+                const vmEffort = totalVMs * EFFORT.vm;
+                total += vmEffort;
+                details.push({ label: `VM（${totalVMs}台）`, value: vmEffort });
+            }
+
+            if (inputs.aks === 'yes') {
+                total += EFFORT.aks;
+                details.push({ label: 'AKS', value: EFFORT.aks });
+            }
+
+            if (inputs.dbType !== 'none' && inputs.dbType !== 'undecided') {
+                const dbEffort = EFFORT.database[inputs.dbType];
+                const dbLabels = {
+                    sql: 'Azure SQL',
+                    mi: 'SQL Managed Instance',
+                    oss: 'PostgreSQL/MySQL',
+                    vm: 'VM上DB'
+                };
+                total += dbEffort;
+                details.push({ label: dbLabels[inputs.dbType], value: dbEffort });
+            }
+
+            if (inputs.migration !== 'none' && inputs.migration !== 'undecided') {
+                const migrationEffort = EFFORT.migration[inputs.migration];
+                const migLabels = { small: '小規模', medium: '中規模', large: '大規模' };
+                total += migrationEffort;
+                details.push({ label: `データ移行（${migLabels[inputs.migration]}）`, value: migrationEffort });
+            }
+
+            if (inputs.monitoring !== 'undecided') {
+                const monitoringEffort = EFFORT.monitoring[inputs.monitoring];
+                const monLabels = { basic: '基本', standard: '標準', advanced: '強化' };
+                total += monitoringEffort;
+                details.push({ label: `監視（${monLabels[inputs.monitoring]}）`, value: monitoringEffort });
+            }
+
+            if (inputs.keyvault === 'yes') {
+                total += EFFORT.keyvault;
+                details.push({ label: 'Key Vault', value: EFFORT.keyvault });
+            }
+
+            if (inputs.defender === 'yes') {
+                total += EFFORT.defender;
+                details.push({ label: 'Defender for Cloud', value: EFFORT.defender });
+            }
+
+            if (inputs.document === 'yes') {
+                total += EFFORT.document;
+                details.push({ label: 'ドキュメント作成', value: EFFORT.document });
+            }
+
+            if (inputs.operation === 'yes') {
+                total += EFFORT.operation;
+                details.push({ label: '運用設計', value: EFFORT.operation });
+            }
+
+            return { total, details };
+        }
+
+        // ========================================
+        // 役割別計算（改善版）
+        // ========================================
+
+        function calculateRoleBreakdown(totalManMonth) {
+            const roleConfigs = [
+                { name: 'PM', key: 'pm', icon: '🎯' },
+                { name: 'PL', key: 'pl', icon: '👔' },
+                { name: 'SE', key: 'se', icon: '💼' },
+                { name: 'PG', key: 'pg', icon: '⌨️' }
+            ];
+
+            // 有効な役割のみフィルタ
+            const breakdown = roleConfigs
+                .filter(role => ROLES[role.key].enabled)
+                .map(role => {
+                    const manmonth = totalManMonth * (ROLES[role.key].ratio / 100);
+                    const amount = manmonth * ROLES[role.key].price;
+                    return {
+                        name: role.name,
+                        icon: role.icon,
+                        manmonth: manmonth,
+                        amount: amount,
+                        price: ROLES[role.key].price
+                    };
+                });
+
+            const totalAmount = breakdown.reduce((sum, r) => sum + r.amount, 0);
+
+            return { breakdown, totalAmount };
+        }
+
+        // ========================================
+        // 前提条件生成
+        // ========================================
+
+        function generateAssumptions(inputs) {
+            const parts = [];
+
+            const envs = [];
+            if (inputs.envProd > 0) envs.push(`本番×${inputs.envProd}`);
+            if (inputs.envTest > 0) envs.push(`検証×${inputs.envTest}`);
+            if (inputs.envDev > 0) envs.push(`開発×${inputs.envDev}`);
+            
+            if (envs.length > 0) {
+                parts.push(`${envs.join('、')}の環境構成`);
+            }
+
+            const redundancyLabels = {
+                single: '単一構成',
+                az: 'AZ冗長構成',
+                region: 'リージョン冗長構成'
+            };
+            parts.push(redundancyLabels[inputs.redundancy]);
+
+            const archLabels = {
+                iaas: 'IaaS中心の構成',
+                paas: 'PaaS中心の構成'
+            };
+            parts.push(archLabels[inputs.architecture]);
+
+            if (inputs.onprem === 'vpn') {
+                parts.push('VPN接続あり');
+            } else if (inputs.onprem === 'express') {
+                parts.push('ExpressRoute接続あり');
+            } else if (inputs.onprem === 'none') {
+                parts.push('オンプレ接続なし');
+            }
+
+            if (inputs.waf === 'yes') {
+                parts.push('WAF導入あり');
+            } else if (inputs.waf === 'no') {
+                parts.push('WAF導入なし');
+            }
+
+            const totalVMs = inputs.vmWindows + inputs.vmLinux;
+            if (totalVMs > 0) {
+                const vmDetails = [];
+                if (inputs.vmWindows > 0) vmDetails.push(`Windows×${inputs.vmWindows}`);
+                if (inputs.vmLinux > 0) vmDetails.push(`Linux×${inputs.vmLinux}`);
+                parts.push(`VM（${vmDetails.join('、')}）`);
+            }
+
+            if (inputs.aks === 'yes') {
+                parts.push('AKS利用');
+            }
+
+            if (inputs.dbType !== 'none' && inputs.dbType !== 'undecided') {
+                const dbLabels = {
+                    sql: 'Azure SQL利用',
+                    mi: 'SQL Managed Instance利用',
+                    oss: 'PostgreSQL/MySQL利用',
+                    vm: 'VM上DB利用'
+                };
+                parts.push(dbLabels[inputs.dbType]);
+            }
+
+            if (inputs.migration !== 'none' && inputs.migration !== 'undecided') {
+                const migLabels = {
+                    small: '小規模データ移行',
+                    medium: '中規模データ移行',
+                    large: '大規模データ移行'
+                };
+                parts.push(migLabels[inputs.migration]);
+            }
+
+            if (inputs.monitoring !== 'undecided') {
+                const monLabels = {
+                    basic: '基本監視',
+                    standard: '標準監視',
+                    advanced: '強化監視'
+                };
+                parts.push(monLabels[inputs.monitoring]);
+            }
+
+            if (inputs.keyvault === 'yes') {
+                parts.push('Key Vault利用');
+            }
+            if (inputs.defender === 'yes') {
+                parts.push('Defender for Cloud利用');
+            }
+
+            if (inputs.document === 'yes') {
+                parts.push('ドキュメント作成あり');
+            }
+            if (inputs.operation === 'yes') {
+                parts.push('運用設計あり');
+            }
+
+            let text = '本見積は、';
+            text += parts.join('、');
+            text += 'という前提に基づく概算です。\n\n';
+            text += '※ 本見積は初期検討フェーズの概算であり、正式見積ではありません。詳細要件のヒアリング後、正式な見積を提出いたします。';
+
+            return text;
+        }
+
+        // ========================================
+        // リスク・要確認事項生成
+        // ========================================
+
+        function generateRisks(inputs) {
+            const risks = [];
+
+            if (inputs.onprem === 'undecided') {
+                risks.push('オンプレミス接続方式（VPN / ExpressRoute / なし）が未確定です');
+            }
+
+            if (inputs.waf === 'undecided') {
+                risks.push('WAF導入有無が未確定です');
+            }
+
+            if (inputs.aks === 'undecided') {
+                risks.push('AKS（Kubernetes）使用有無が未確定です');
+            }
+
+            if (inputs.dbType === 'undecided') {
+                risks.push('データベース種別（Azure SQL / SQL MI / OSS / VM上DB）が未確定です');
+            }
+
+            if (inputs.migration === 'undecided') {
+                risks.push('データ移行の規模（小 / 中 / 大 / なし）が未確定です');
+            }
+
+            if (inputs.monitoring === 'undecided') {
+                risks.push('監視レベル（基本 / 標準 / 強化）が未確定です');
+            }
+
+            if (inputs.keyvault === 'undecided') {
+                risks.push('Key Vault導入有無が未確定です');
+            }
+
+            if (inputs.defender === 'undecided') {
+                risks.push('Defender for Cloud導入有無が未確定です');
+            }
+
+            if (inputs.document === 'undecided') {
+                risks.push('ドキュメント作成の要否が未確定です');
+            }
+
+            if (inputs.operation === 'undecided') {
+                risks.push('運用設計の要否が未確定です');
+            }
+
+            if (risks.length === 0) {
+                return '現時点で未確定項目はありません。';
+            }
+
+            let text = '以下の項目が未確定のため、工数・金額に含まれていません。\n';
+            text += '要件確定後、追加費用が発生する可能性があります。\n\n';
+            
+            risks.forEach((risk, index) => {
+                text += `${index + 1}. ${risk}\n`;
+            });
+
+            return text;
+        }
+
+        // ========================================
+        // AI検証用プロンプト生成
+        // ========================================
+
+        function generateAIPrompt(inputs, effort, roleCalc, assumptions, risks) {
+            const enabledRoles = Object.keys(ROLES)
+                .filter(key => ROLES[key].enabled)
+                .map(key => key.toUpperCase())
+                .join('・');
+
+            const prompt = `# Azure環境構築見積の妥当性検証依頼
+
+以下のAzure環境構築案件について、見積内容の妥当性を検証してください。
+
+## 📋 入力情報
+
+### 基本構成
+- 本番環境: ${inputs.envProd}個
+- 検証環境: ${inputs.envTest}個
+- 開発環境: ${inputs.envDev}個
+- 冗長化: ${inputs.redundancy === 'single' ? '単一構成' : inputs.redundancy === 'az' ? 'AZ冗長' : 'リージョン冗長'}
+- 構成方式: ${inputs.architecture === 'iaas' ? 'IaaS中心' : 'PaaS中心'}
+
+### ネットワーク
+- オンプレミス接続: ${inputs.onprem === 'none' ? 'なし' : inputs.onprem === 'vpn' ? 'VPN' : inputs.onprem === 'express' ? 'ExpressRoute' : '未確定'}
+- WAF: ${inputs.waf === 'yes' ? 'あり' : inputs.waf === 'no' ? 'なし' : '未確定'}
+
+### サーバ・基盤
+- Windows VM: ${inputs.vmWindows}台
+- Linux VM: ${inputs.vmLinux}台
+- AKS: ${inputs.aks === 'yes' ? '使用' : inputs.aks === 'no' ? '不使用' : '未確定'}
+
+### データ
+- DB種別: ${inputs.dbType === 'sql' ? 'Azure SQL' : inputs.dbType === 'mi' ? 'SQL MI' : inputs.dbType === 'oss' ? 'PostgreSQL/MySQL' : inputs.dbType === 'vm' ? 'VM上DB' : inputs.dbType === 'none' ? 'なし' : '未確定'}
+- データ移行: ${inputs.migration === 'none' ? 'なし' : inputs.migration === 'small' ? '小規模' : inputs.migration === 'medium' ? '中規模' : inputs.migration === 'large' ? '大規模' : '未確定'}
+
+### 運用・セキュリティ
+- 監視: ${inputs.monitoring === 'basic' ? '基本' : inputs.monitoring === 'standard' ? '標準' : inputs.monitoring === 'advanced' ? '強化' : '未確定'}
+- Key Vault: ${inputs.keyvault === 'yes' ? 'あり' : inputs.keyvault === 'no' ? 'なし' : '未確定'}
+- Defender for Cloud: ${inputs.defender === 'yes' ? 'あり' : inputs.defender === 'no' ? 'なし' : '未確定'}
+
+### 成果物
+- ドキュメント作成: ${inputs.document === 'yes' ? 'あり' : inputs.document === 'no' ? 'なし' : '未確定'}
+- 運用設計: ${inputs.operation === 'yes' ? 'あり' : inputs.operation === 'no' ? 'なし' : '未確定'}
+
+## 💰 算出結果
+
+### 工数内訳
+${effort.details.map(d => `- ${d.label}: ${d.value.toFixed(2)}人月`).join('\n')}
+
+**合計工数: ${effort.total.toFixed(1)}人月**
+
+### 役割別内訳（使用役割: ${enabledRoles}）
+${roleCalc.breakdown.map(r => `- ${r.icon} ${r.name}: ${r.manmonth.toFixed(2)}人月 × ${formatCurrency(r.price)}/人月 = ${formatCurrency(r.amount)}`).join('\n')}
+
+**概算金額合計: ${formatCurrency(roleCalc.totalAmount)}**
+
+### 前提条件
+${assumptions}
+
+### リスク・要確認事項
+${risks}
+
+## ❓ 検証依頼事項
+
+以下の観点で見積内容を検証してください：
+
+1. **工数の妥当性**
+   - 各項目の工数は適切か？過不足はないか？
+   - 見落としている工程や作業はないか？
+   - 環境数や台数に応じた係数は考慮すべきか？
+
+2. **役割別配分の妥当性**
+   - 使用役割（${enabledRoles}）の選定は適切か？
+   - 各役割の配分比率は適切か？
+   - 各役割の単価は市場相場に照らして妥当か？
+
+3. **リスク評価**
+   - 未確定項目以外で、確認すべき事項はないか？
+   - 潜在的なリスクや落とし穴はないか？
+   - 依存関係による追加作業の可能性は？
+
+4. **追加確認事項**
+   - 顧客にヒアリングすべき追加項目はあるか？
+   - 前提条件として明記すべき事項は他にあるか？
+   - コスト最適化の提案はあるか？
+
+5. **Azure特有の考慮事項**
+   - Azureのベストプラクティスに照らして問題ないか？
+   - セキュリティ・コンプライアンスの観点で不足はないか？
+   - 運用面で考慮漏れはないか？
+
+## 📝 期待する回答形式
+
+- 工数の妥当性評価（適切 / 過小 / 過大）とその理由
+- 役割別配分の評価とアドバイス
+- 追加で確認・考慮すべき項目のリスト
+- 見積精度向上のための具体的なアドバイス
+- リスク軽減のための提案
+
+よろしくお願いします。`;
+
+            return prompt;
+        }
+
+        // ========================================
+        // UI更新
+        // ========================================
+
+        function updateEffortBreakdown(details) {
+            const container = document.getElementById('effort-breakdown-list');
+            container.innerHTML = details.map(d => `
+                <div class="effort-item">
+                    <span class="effort-item-label">${d.label}</span>
+                    <span class="effort-item-value">${d.value.toFixed(2)}人月</span>
+                </div>
+            `).join('');
+        }
+
+        function updateRoleBreakdown(roleCalc) {
+            const container = document.getElementById('role-breakdown-list');
+            if (roleCalc.breakdown.length === 0) {
+                container.innerHTML = '<div style="text-align:center; color:#999; padding:20px;">役割が選択されていません</div>';
+                return;
+            }
+            container.innerHTML = roleCalc.breakdown.map(r => `
+                <div class="role-breakdown-item">
+                    <span class="role-breakdown-label">${r.icon} ${r.name}</span>
+                    <div class="role-breakdown-details">
+                        <div class="role-breakdown-manmonth">${r.manmonth.toFixed(2)}人月</div>
+                        <div class="role-breakdown-amount">${formatCurrency(r.amount)}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateEstimate() {
+            const inputs = getInputValues();
+            const effort = calculateEffort(inputs);
+            const totalManMonth = effort.total;
+            const roleCalc = calculateRoleBreakdown(totalManMonth);
+
+            document.getElementById('total-manmonth').textContent = formatManMonth(totalManMonth);
+            document.getElementById('total-amount').textContent = formatCurrency(roleCalc.totalAmount);
+            document.getElementById('amount-detail').textContent = '（役割別単価で算出）';
+
+            updateEffortBreakdown(effort.details);
+            updateRoleBreakdown(roleCalc);
+
+            const assumptions = generateAssumptions(inputs);
+            document.getElementById('assumptions-output').textContent = assumptions;
+
+            const risks = generateRisks(inputs);
+            document.getElementById('risks-output').textContent = risks;
+
+            const aiPrompt = generateAIPrompt(inputs, effort, roleCalc, assumptions, risks);
+            document.getElementById('ai-prompt-display').textContent = aiPrompt;
+        }
+
+        // ========================================
+        // AI検証機能
+        // ========================================
+
+        function copyPromptToClipboard() {
+            const promptText = document.getElementById('ai-prompt-display').textContent;
+            
+            navigator.clipboard.writeText(promptText).then(() => {
+                const feedback = document.getElementById('copy-feedback');
+                feedback.classList.add('show');
+                
+                setTimeout(() => {
+                    feedback.classList.remove('show');
+                }, 2000);
+            }).catch(err => {
+                alert('コピーに失敗しました。手動でコピーしてください。');
+                console.error('コピーエラー:', err);
+            });
+        }
+
+        function openGensparkVerification() {
+            const promptText = document.getElementById('ai-prompt-display').textContent;
+            
+            navigator.clipboard.writeText(promptText).then(() => {
+                window.open('https://www.genspark.ai/', '_blank');
+                alert('✅ プロンプトをクリップボードにコピーしました！\n\n開いたGensparkの画面でペースト（Ctrl+V / Cmd+V）してください。');
+            }).catch(err => {
+                alert('コピーに失敗しました。手動でコピーしてください。');
+                console.error('コピーエラー:', err);
+            });
+        }
+
+        // ========================================
+        // イベントリスナー登録
+        // ========================================
+
+        function initialize() {
+            // データ読み込み
+            loadEffortMaster();
+            loadRoles();
+            loadMasterInputs();
+            loadRoleInputs();
+
+            // タブ切り替え
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    switchTab(btn.dataset.tab);
+                });
+            });
+
+            // 見積入力フォームのイベントリスナー
+            const inputs = document.querySelectorAll('#tab-estimate input, #tab-estimate select');
+            inputs.forEach(input => {
+                input.addEventListener('change', updateEstimate);
+                input.addEventListener('input', updateEstimate);
+            });
+
+            // 役割別設定の有効化チェックボックス
+            ['pm', 'pl', 'se', 'pg'].forEach(role => {
+                document.getElementById(`role-${role}-enabled`).addEventListener('change', (e) => {
+                    updateRoleCardState(role);
+                    updateRatioSummary();
+                });
+            });
+
+            // 役割別設定の比率入力イベント
+            document.querySelectorAll('#tab-roles input[id*="ratio"]').forEach(input => {
+                input.addEventListener('input', updateRatioSummary);
+            });
+
+            // AI検証ボタン
+            document.getElementById('copy-prompt-btn').addEventListener('click', copyPromptToClipboard);
+            document.getElementById('open-genspark-btn').addEventListener('click', openGensparkVerification);
+
+            // 役割別設定ボタン
+            document.getElementById('save-roles-btn').addEventListener('click', saveRoleInputs);
+            document.getElementById('reset-roles-btn').addEventListener('click', resetRoles);
+
+            // 工数マスタ管理ボタン
+            document.getElementById('save-master-btn').addEventListener('click', saveMasterInputs);
+            document.getElementById('reset-master-btn').addEventListener('click', resetEffortMaster);
+
+            // 初回計算実行
+            updateEstimate();
+        }
+
+        // DOMロード完了後に初期化
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initialize);
+        } else {
+            initialize();
+        }
+    </script>
+</body>
+</html>
